@@ -78,10 +78,14 @@ def new_jobs_of_run(store, result, limit: int = 50) -> tuple[list[dict[str, Any]
     if not returning:
         return [], 0
     country = result.country
-    count = store.count_jobs(country, dedupe=True, sources=returning, first_seen_since=result.started_at)
+    # Merging duplicates only matters when several sources cover the country,
+    # and it is the slow part on a big country.
+    dedupe = len(store.sources_with_data(country)) > 1
+    count = store.count_jobs(country, dedupe=dedupe, sources=returning, first_seen_since=result.started_at)
     if not count:
         return [], 0
-    jobs = list(store.iter_jobs(country, sources=returning, first_seen_since=result.started_at, limit=limit))
+    jobs = list(store.iter_jobs(country, dedupe=dedupe, sources=returning,
+                                first_seen_since=result.started_at, limit=limit))
     return jobs, count
 
 

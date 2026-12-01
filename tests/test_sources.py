@@ -94,11 +94,21 @@ def test_arbeitsagentur_title_falls_back_to_occupation(http):
     assert jobs[0].title == "Fachkraft - Lagerlogistik"
 
 
-def test_arbeitsagentur_incremental_uses_days_since(http):
-    http.add(BA_URL, load("arbeitsagentur"), params={"veroeffentlichtseit": 2})
-    context = ctx(http, since=NOW - timedelta(days=1, hours=2))
+@pytest.mark.parametrize("days_ago, window", [(0.5, 1), (1.2, 7), (5, 7), (8, 14), (20, 28)])
+def test_arbeitsagentur_incremental_uses_supported_day_windows(http, days_ago, window):
+    # The API only filters by 1, 7, 14 or 28 days; anything else returns everything.
+    http.add(BA_URL, load("arbeitsagentur"), params={"veroeffentlichtseit": window})
+    context = ctx(http, since=NOW - timedelta(days=days_ago))
     fetch("arbeitsagentur", "DE", context)
     assert context.incremental
+
+
+def test_arbeitsagentur_long_gap_means_full_crawl(http):
+    http.add(BA_URL, load("arbeitsagentur"))
+    context = ctx(http, since=NOW - timedelta(days=40))
+    fetch("arbeitsagentur", "DE", context)
+    assert not context.incremental
+    assert "veroeffentlichtseit" not in http.calls[0]["params"]
 
 
 # --------------------------------------------------------------------- Adzuna

@@ -24,6 +24,9 @@ API_URL = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs"
 HEADERS = {"X-API-Key": "jobboerse-jobsuche"}
 JOB_URL = "https://www.arbeitsagentur.de/jobsuche/jobdetail/{refnr}"
 WINDOW = 10_000  # deepest result reachable by paging one query
+# "Published in the last N days" only works for these N; any other number
+# silently returns every listing.
+DAY_WINDOWS = (1, 7, 14, 28)
 PAGE_SIZE = 500
 
 # The API's "wo" (place) is a geocoded search with a radius, not a region
@@ -73,8 +76,9 @@ class Arbeitsagentur(Source):
     def fetch(self, country: str, ctx: FetchContext) -> Iterator[Job]:
         base: dict[str, Any] = {"wo": "Deutschland"}  # the board also lists jobs abroad
         days = ctx.days_since()
-        if days is not None and days <= 100:  # the API accepts 0..100 days
-            base["veroeffentlichtseit"] = days
+        window = next((w for w in DAY_WINDOWS if days is not None and days <= w), None)
+        if window is not None:
+            base["veroeffentlichtseit"] = window
             ctx.incremental = True
         for offer in ctx.options.get("offer_types", [1]):
             crawl = _Crawl(ctx, {**base, "angebotsart": offer})

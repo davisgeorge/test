@@ -39,8 +39,9 @@ function since(ts) {
   minutes = Math.abs(minutes);
   let span;
   if (minutes < 1) return future ? "now" : "just now";
-  if (minutes < 60) span = `${Math.round(minutes)} min`;
-  else if (minutes < 1440) span = `${Math.floor(minutes / 60)} h ${Math.round(minutes % 60)} min`;
+  const whole = Math.round(minutes); // round once, so 359.7 min reads "6 h 0 min", not "5 h 60 min"
+  if (whole < 60) span = `${whole} min`;
+  else if (whole < 1440) span = `${Math.floor(whole / 60)} h ${whole % 60} min`;
   else if (minutes < 60 * 24 * 60) span = plural(Math.round(minutes / 1440), "day");
   else return date.toLocaleDateString();
   return future ? `in ${span}` : `${span} ago`;

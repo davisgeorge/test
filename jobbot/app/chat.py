@@ -300,7 +300,8 @@ class Chat:
         search = {"country": country, "q": " ".join(words), "mode": mode, "new": only_new, "days": days}
         if total:
             noun = f"{kind + ' ' if kind else ''}job{'s' if total != 1 else ''}"
-            text = f"I found {total:,} {noun}{matching}{where}. Newest first:"
+            order = "Best matches first" if words else "Newest first"
+            text = f"I found {total:,} {noun}{matching}{where}. {order}:"
             return Reply(text, jobs=jobs, total=total, search=search)
         if not has_data:
             name = country_name(country) if country else "any country"

@@ -107,7 +107,10 @@ tells you when a check could not reach everything.
   the key in **Settings**, and raise the request budget there if Adzuna gives
   you a higher limit.
 * **Company boards** add employers' own postings in any country. List the
-  companies in **Settings**.
+  companies in **Settings**. For example, for New Zealand: 13 employers on
+  these platforms (Halter, Rocket Lab, Xero and others, listed in
+  [`jobbot.example.toml`](jobbot.example.toml)) had about 250 openings in
+  December 2026. That's a small slice of the market; Adzuna adds most job boards.
 
 Sites such as LinkedIn, Indeed and SEEK have no public job-search API and
 forbid scraping, so jobbot does not use them.

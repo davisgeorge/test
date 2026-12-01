@@ -11,12 +11,18 @@
 [companies]
 # Company career sites to read, by the platform they use. Use the name from
 # the board's web address, optionally followed by "=Display Name".
-greenhouse = ["stripe", "cloudflare", "datadog"]  # boards.greenhouse.io/<name>
-lever = ["spotify", "palantir"]                   # jobs.lever.co/<name>; "eu:<name>" for EU-hosted boards
-ashby = ["openai=OpenAI", "notion", "ramp"]       # jobs.ashbyhq.com/<name>
-smartrecruiters = ["BoschGroup"]                  # jobs.smartrecruiters.com/<name>
+# These employers had openings in New Zealand in December 2026. Boards work for
+# any country: for the US you could add e.g. "stripe" and "cloudflare"
+# (Greenhouse) or "openai=OpenAI" (Ashby).
+greenhouse = ["rocketlab", "released=Re-Leased", "pushpay=Pushpay"]  # boards.greenhouse.io/<name>
+lever = ["newzealandtradeandenterprise=NZTE", "clearpoint=ClearPoint",
+         "propellerhead=Propellerhead"]                                # jobs.lever.co/<name>; "eu:<name>" if EU-hosted
+ashby = ["halter=Halter", "xero=Xero", "tracksuit=Tracksuit",
+         "auror=Auror", "airwallex=Airwallex"]                         # jobs.ashbyhq.com/<name>
+smartrecruiters = ["BoschGroup", "ServiceNow"]                         # jobs.smartrecruiters.com/<name>
 
 [locations]
 # Extra place names that count as "in this country" when a company board
 # only gives a free-text location. Keys are country codes or names.
-NZ = ["Hamilton", "Nelson", "Queenstown"]
+NZ = ["Hamilton", "Nelson", "Queenstown", "Hastings", "Blenheim", "Whakatane",
+      "Wanaka", "Masterton", "Levin", "Ashburton", "Kerikeri"]

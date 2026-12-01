@@ -94,6 +94,10 @@ def fold(text: str | None) -> str:
     return "".join(ch for ch in text if not unicodedata.combining(ch)).casefold()
 
 
+def order_default(sort: str) -> str:
+    return "first_seen DESC, uid" if sort == "found" else "COALESCE(posted_at, first_seen) DESC, uid"
+
+
 def _search_text(*parts: str | None) -> str:
     return fold(" ".join(p for p in parts if p))
 
@@ -340,13 +344,22 @@ class Store:
             since = iso(utc_now() - timedelta(days=posted_within_days))[:10]
             where.append("COALESCE(posted_at, first_seen) >= ?")
             args.append(since)
+        rank_terms: list[str] = []
         for word in words:
             folded = fold(word).replace("%", "").replace("_", "")
             if folded:
                 where.append("(search_text LIKE ? OR description LIKE ?)")
                 args += [f"%{folded}%", f"%{word}%"]
+                rank_terms.append(f"%{folded}%")
         condition = " AND ".join(where)
-        order = "first_seen DESC, uid" if sort == "found" else "COALESCE(posted_at, first_seen) DESC, uid"
+        order = order_default(sort)
+        order_args: list[Any] = []
+        if rank_terms:
+            # Words in the title count most, then in the employer, place or
+            # category; jobs that only mention them in the description come last.
+            order = " + ".join("(jobbot_fold(title) LIKE ?) * 2 + (search_text LIKE ?)" for _ in rank_terms)
+            order = f"{order} DESC, {order_default(sort)}"
+            order_args = [arg for term in rank_terms for arg in (term, term)]
 
         # Merging duplicates only matters when several sources cover the country.
         if dedupe and country and len(self.sources_with_data(country)) > 1:
@@ -361,7 +374,8 @@ class Store:
             base = f"SELECT jobs.*, source AS all_sources FROM jobs WHERE {condition}"
         total = self.db.execute(f"SELECT COUNT(*) FROM ({base})", args).fetchone()[0]
         rows = self.db.execute(
-            f"SELECT * FROM ({base}) ORDER BY {order} LIMIT ? OFFSET ?", [*args, int(limit), int(offset)]
+            f"SELECT * FROM ({base}) ORDER BY {order} LIMIT ? OFFSET ?",
+            [*args, *order_args, int(limit), int(offset)],
         ).fetchall()
         return [self._job_row(row) for row in rows], total
 

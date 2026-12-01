@@ -325,6 +325,16 @@ def test_settings_seeded_from_toml(tmp_path, monkeypatch):
         assert env["ADZUNA_APP_KEY"] == "from-app" and config.companies["ashby"] == ["openai=OpenAI"]
 
 
+def test_search_ranks_title_matches_first(db):
+    with Store(db) as store:
+        store.upsert(job("1", title="Barista", description="Work with our engineer on the coffee machine"),
+                     "2026-11-02T00:00:00.000000Z")
+        store.upsert(job("2", title="Software Engineer"), "2026-11-01T00:00:00.000000Z")
+        found, total = store.search_jobs(country="NZ", words=["engineer"])
+        assert total == 2
+        assert [j["title"] for j in found] == ["Software Engineer", "Barista"]  # despite being older
+
+
 def test_removed_jobs_leave_search(db, fake):
     with Store(db) as store:
         store.upsert(job("1"), "2026-11-01T00:00:00.000000Z")

@@ -149,6 +149,9 @@ label.check { display: inline-flex; align-items: center; gap: 6px; color: var(--
 .filters select { flex: 0 1 auto; }
 .results-head { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; min-height: 30px; }
 .job-list { display: grid; gap: 8px; }
+.elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 10px; font-size: .85rem; white-space: normal; }
+.elsewhere .chip { text-decoration: none; font-size: .82rem; padding: 3px 10px; }
+.msg .elsewhere { margin: 10px 0 0; }
 .job {
   display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 14px;

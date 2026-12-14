@@ -96,6 +96,7 @@ tells you when a check could not reach everything.
 | `arbeitsagentur` | Germany | The Federal Employment Agency's board (~760k jobs in Germany) | none |
 | `adzuna` | AT AU BE BR CA CH DE ES FR GB IN IT MX NL NZ PL SG US ZA | A search engine that aggregates most job boards in each country | free |
 | `usajobs` | US | US federal government jobs | free |
+| `trademe` | New Zealand | Every listing on Trade Me Jobs | free (register an app) |
 | `greenhouse`, `lever`, `ashby`, `smartrecruiters` | any | Career sites of the companies you list | none |
 
 * **Sweden and Germany** work out of the box and are close to complete: they
@@ -112,8 +113,23 @@ tells you when a check could not reach everything.
   [`jobbot.example.toml`](jobbot.example.toml)) had about 250 openings in
   December 2026. That's a small slice of the market; Adzuna adds most job boards.
 
-Sites such as LinkedIn, Indeed and SEEK have no public job-search API and
-forbid scraping, so jobbot does not use them.
+Sites such as SEEK, Indeed, LinkedIn and Facebook have no public job-search
+API, and their terms forbid automated collection, so jobbot does not download
+their jobs. Instead, every search in the app has **Also search on** links that
+open the same search on those sites (and on Google Jobs) in one click.
+
+### New Zealand
+
+| What | How it gets in | You need |
+| --- | --- | --- |
+| Trade Me Jobs | `trademe`, Trade Me's official API | an application registered at [developer.trademe.co.nz](https://developer.trademe.co.nz/) (consumer key and secret) |
+| Most other job boards | `adzuna`, which aggregates them | a free key from [developer.adzuna.com](https://developer.adzuna.com/) |
+| Employers' own career sites | company boards: 13 employers had about 250 openings in December 2026 | nothing (they are in [`jobbot.example.toml`](jobbot.example.toml)) |
+| SEEK, Indeed, Jora, LinkedIn, Facebook, jobs.govt.nz | **Also search on** links | nothing |
+
+Paste the keys under **Settings → API keys**, then say “watch New Zealand”.
+Facebook removed its jobs feature outside the US and Canada, and job posts in
+groups can't be read by apps, so the Facebook link runs a normal Facebook search.
 
 ## Command line
 
@@ -132,7 +148,8 @@ jobbot stats                                  # what is stored, and recent check
 
 `--country` takes a code (`nz`, `GB`) or a name (`"New Zealand"`, `UK`). On the
 command line, API keys come from environment variables (`ADZUNA_APP_ID`,
-`ADZUNA_APP_KEY`, `USAJOBS_API_KEY`, `USAJOBS_EMAIL`), and company boards and
+`ADZUNA_APP_KEY`, `TRADEME_CONSUMER_KEY`, `TRADEME_CONSUMER_SECRET`,
+`USAJOBS_API_KEY`, `USAJOBS_EMAIL`), and company boards and
 other options from `jobbot.toml` (copy [`jobbot.example.toml`](jobbot.example.toml)).
 The app copies `jobbot.toml` into its settings the first time it starts.
 
@@ -204,8 +221,9 @@ listings use the language of the original ad.
   missed: add such places under **Extra place names** in Settings.
 * A remote job open to a whole region ("Remote – EMEA") is not counted for
   each country in that region.
-* The Adzuna and USAJOBS sources follow those APIs' published formats but have
-  not yet been run against the live services. The keyless sources have.
+* The Adzuna, Trade Me and USAJOBS sources follow those APIs' published
+  formats but have not yet been run against the live services, because that
+  needs your keys. The keyless sources have.
 * API keys saved in the app are stored unencrypted in the database file, on
   the machine that runs the bot.
 

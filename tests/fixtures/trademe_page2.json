@@ -1,0 +1,18 @@
+{
+  "TotalCount": 3,
+  "TotalCountTruncated": false,
+  "Page": 2,
+  "PageSize": 2,
+  "List": [
+    {
+      "ListingId": 5644420052,
+      "Title": "Barista",
+      "StartDate": "/Date(1795800000000)/",
+      "Region": "Wellington",
+      "JobType": "PT",
+      "JobLocation": "Wellington Central, Wellington",
+      "Company": "Flat White Co",
+      "ShortDescription": "Morning shifts."
+    }
+  ]
+}

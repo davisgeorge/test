@@ -13,6 +13,8 @@ services:
       # Optional API keys (they can also be added in the app's Settings):
       ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
       ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      TRADEME_CONSUMER_KEY: ${TRADEME_CONSUMER_KEY:-}
+      TRADEME_CONSUMER_SECRET: ${TRADEME_CONSUMER_SECRET:-}
       USAJOBS_API_KEY: ${USAJOBS_API_KEY:-}
       USAJOBS_EMAIL: ${USAJOBS_EMAIL:-}
     volumes:

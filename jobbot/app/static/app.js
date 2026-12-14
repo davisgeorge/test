@@ -223,6 +223,7 @@ function bubble(m) {
   if (m.search && m.total > (m.jobs || []).length) {
     el.append(h("div", { class: "see-all" }, h("a", { class: "btn small", href: jobsHash(m.search) }, `See all ${fmt(m.total)} in Jobs`)));
   }
+  if (m.search) el.append(otherSitesRow(m.search.q, m.search.country));
   if (m.at) el.append(h("span", { class: "time" }, clock(m.at)));
   return el;
 }
@@ -261,6 +262,45 @@ async function sendChat(text) {
   saveChat();
   renderChat();
   refreshStatus();
+}
+
+/* --------------------------------------------------------------- other sites */
+
+// Sites the bot cannot read (no public API, or their terms forbid automated
+// collection): the app can't download their jobs, but it can open the same
+// search there.
+const INDEED_HOSTS = {
+  NZ: "nz.indeed.com", AU: "au.indeed.com", GB: "uk.indeed.com", US: "www.indeed.com", CA: "ca.indeed.com",
+  IE: "ie.indeed.com", IN: "in.indeed.com", SG: "sg.indeed.com", ZA: "za.indeed.com", DE: "de.indeed.com",
+  SE: "se.indeed.com", FR: "fr.indeed.com", NL: "nl.indeed.com",
+};
+
+function otherSites(query, country) {
+  const q = (query || "").trim();
+  const place = country ? countryName(country) : "";
+  const enc = encodeURIComponent;
+  const phrase = [q, "jobs", place ? `in ${place}` : ""].filter(Boolean).join(" ");
+  const sites = [];
+  if (country === "NZ") {
+    const slug = q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    sites.push(["SEEK", slug ? `https://nz.seek.com/${slug}-jobs` : "https://nz.seek.com/jobs"]);
+    sites.push(["Trade Me", `https://www.trademe.co.nz/a/jobs/search${q ? `?search_string=${enc(q)}` : ""}`]);
+  }
+  if (INDEED_HOSTS[country]) {
+    sites.push(["Indeed", `https://${INDEED_HOSTS[country]}/jobs?q=${enc(q)}&l=${country === "US" ? "" : enc(place)}`]);
+  }
+  if (country === "NZ") sites.push(["Jora", `https://nz.jora.com/j?q=${enc(q)}&l=${enc(place)}`]);
+  sites.push(["LinkedIn", `https://www.linkedin.com/jobs/search/?keywords=${enc(q)}${place ? `&location=${enc(place)}` : ""}`]);
+  sites.push(["Facebook", `https://www.facebook.com/search/posts/?q=${enc(phrase)}`]);
+  sites.push(["Google Jobs", `https://www.google.com/search?q=${enc(phrase)}&ibp=htl;jobs`]);
+  if (country === "NZ") sites.push(["jobs.govt.nz", "https://jobs.govt.nz/"]);
+  return sites;
+}
+
+function otherSitesRow(query, country) {
+  return h("div", { class: "elsewhere" }, h("span", { class: "muted" }, "Also search on"),
+    otherSites(query, country).map(([label, url]) =>
+      h("a", { class: "chip", href: url, target: "_blank", rel: "noopener noreferrer" }, `${label} ↗`)));
 }
 
 /* ---------------------------------------------------------------------- jobs */
@@ -331,6 +371,7 @@ async function loadJobs(reset) {
       ? `${plural(data.total, "open job")}${shown < data.total ? ` · showing ${fmt(shown)}` : ""}` : "";
     $("#more-jobs").hidden = shown >= data.total;
     const country = params.get("country");
+    $("#elsewhere").replaceChildren(otherSitesRow(params.get("q"), country));
     const link = $("#export-link");
     link.hidden = !country;
     if (country) link.href = `/api/export?country=${encodeURIComponent(country)}&format=csv`;
@@ -553,6 +594,7 @@ async function loadActivity() {
 
 const KEY_LABELS = {
   ADZUNA_APP_ID: "Adzuna app ID", ADZUNA_APP_KEY: "Adzuna app key",
+  TRADEME_CONSUMER_KEY: "Trade Me consumer key", TRADEME_CONSUMER_SECRET: "Trade Me consumer secret",
   USAJOBS_API_KEY: "USAJOBS API key", USAJOBS_EMAIL: "USAJOBS email (the one you registered with)",
 };
 const BOARD_LABELS = {
@@ -596,7 +638,10 @@ function renderSettings(s) {
   h("h2", {}, "API keys"),
   h("p", {}, "Sweden and Germany need no key. Adzuna covers 19 more countries (UK, US, Australia, New Zealand, Canada, India…) with a free key from ",
     h("a", { href: "https://developer.adzuna.com/", target: "_blank", rel: "noopener" }, "developer.adzuna.com"),
-    "; USAJOBS lists US federal jobs (", h("a", { href: "https://developer.usajobs.gov/", target: "_blank", rel: "noopener" }, "developer.usajobs.gov"),
+    ". Trade Me Jobs (New Zealand) needs an application registered at ",
+    h("a", { href: "https://developer.trademe.co.nz/", target: "_blank", rel: "noopener" }, "developer.trademe.co.nz"),
+    ", which gives a consumer key and secret. USAJOBS lists US federal jobs (",
+    h("a", { href: "https://developer.usajobs.gov/", target: "_blank", rel: "noopener" }, "developer.usajobs.gov"),
     "). Keys are stored in this app's database on this machine."),
   keyFields,
   h("div", { class: "field" }, h("label", { for: "adzuna-budget" }, "Adzuna requests per check (the free tier allows about 250 a day)"), budget),

@@ -17,7 +17,10 @@ from ..countries import resolve_country
 from ..sources import SOURCES_BY_NAME
 from ..store import Store
 
-KEY_NAMES = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "USAJOBS_API_KEY", "USAJOBS_EMAIL")
+KEY_NAMES = (
+    "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "TRADEME_CONSUMER_KEY", "TRADEME_CONSUMER_SECRET",
+    "USAJOBS_API_KEY", "USAJOBS_EMAIL",
+)
 BOARDS = ("greenhouse", "lever", "ashby", "smartrecruiters")
 SETTINGS_KEY = "app_settings"
 

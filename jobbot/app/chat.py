@@ -307,10 +307,10 @@ class Chat:
             name = country_name(country) if country else "any country"
             if watched_here:
                 return Reply(f"I don't have jobs for {name} yet — the first check hasn't finished.",
-                             suggestions=["Status"])
+                             total=0, search=search, suggestions=["Status"])
             hint = f" Say “watch {country_name(country)}” and I'll start collecting them." if country else (
                 " Tell me a country to watch, like “watch Sweden”.")
-            return Reply(f"I don't have jobs for {name} yet.{hint}",
+            return Reply(f"I don't have jobs for {name} yet.{hint}", total=0, search=search,
                          suggestions=[f"Watch {country_name(country)}"] if country else ["Watch Sweden", "Help"])
         return Reply(f"No {kind + ' ' if kind else ''}jobs{matching}{where} right now. Try fewer or different words.",
                      total=0, search=search)

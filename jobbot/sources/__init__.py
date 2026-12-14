@@ -7,6 +7,7 @@ from .arbeitsagentur import Arbeitsagentur
 from .base import CompanyBoardSource, FetchContext, Source
 from .boards import Ashby, Greenhouse, Lever, SmartRecruiters
 from .jobtech import JobTech
+from .trademe import TradeMe
 from .usajobs import USAJobs
 
 ALL_SOURCES: tuple[Source, ...] = (
@@ -14,6 +15,7 @@ ALL_SOURCES: tuple[Source, ...] = (
     Arbeitsagentur(),
     Adzuna(),
     USAJobs(),
+    TradeMe(),
     Greenhouse(),
     Lever(),
     Ashby(),

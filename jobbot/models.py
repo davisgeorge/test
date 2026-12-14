@@ -111,6 +111,7 @@ def to_float(value: Any) -> float | None:
 # --------------------------------------------------------------------------- dates
 
 _FRACTION = re.compile(r"(\.\d{6})\d+")
+_WCF_DATE = re.compile(r"/Date\((-?\d+)(?:[+-]\d{4})?\)/")
 
 
 def to_iso(value: Any, assume_tz: tzinfo = timezone.utc) -> str | None:
@@ -135,6 +136,9 @@ def to_iso(value: Any, assume_tz: tzinfo = timezone.utc) -> str | None:
         text = str(value).strip()
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
             return text
+        wcf = _WCF_DATE.fullmatch(text)  # "/Date(1514764800000)/", as some .NET APIs send
+        if wcf:
+            return to_iso(int(wcf.group(1)))
         text = _FRACTION.sub(r"\1", text.replace("Z", "+00:00"))
         try:
             moment = datetime.fromisoformat(text)

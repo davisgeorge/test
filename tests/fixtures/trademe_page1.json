@@ -1,0 +1,43 @@
+{
+  "TotalCount": 3,
+  "TotalCountTruncated": false,
+  "Page": 1,
+  "PageSize": 2,
+  "List": [
+    {
+      "ListingId": 5644420050,
+      "Title": "Full Stack Developer",
+      "Category": "5000-5112-5117-",
+      "StartDate": "/Date(1796000000000)/",
+      "EndDate": "/Date(1798592000000)/",
+      "Region": "Auckland",
+      "Suburb": "Auckland City",
+      "District": "Auckland City",
+      "JobType": "FT",
+      "PayType": "Salary",
+      "PayBenefits": "$110,000 - $130,000 + KiwiSaver",
+      "Company": "Kiwi Code Ltd",
+      "JobLocation": "Auckland City, Auckland",
+      "JobCategory": "IT",
+      "JobSubcategory": "Programming & development",
+      "Body": "Build web apps with our small team.",
+      "ExtendedBody": "<p>Build web apps with our <b>small team</b>.</p><ul><li>TypeScript</li></ul>",
+      "Agency": {"Id": 12, "Name": "Kiwi Code Ltd", "IsJobAgency": false},
+      "JobsSalaryTransparency": {"HasOptedIn": true, "ApproximatePayRangeDisplay": "$110k - $130k"}
+    },
+    {
+      "ListingId": 5644420051,
+      "Title": "Orchard Hand",
+      "StartDate": "/Date(1795900000000)/",
+      "EndDate": "/Date(1798492000000)/",
+      "Region": "Hawke's Bay",
+      "JobType": "CT",
+      "ContractLength": "3 months",
+      "JobLocation": "Hastings, Hawke's Bay",
+      "JobCategory": "Agriculture, fishing & forestry",
+      "JobSubcategory": "Horticulture",
+      "Body": "Seasonal picking work.",
+      "Agency": {"Id": 99, "Name": "Seasonal Staffing NZ", "IsJobAgency": true}
+    }
+  ]
+}

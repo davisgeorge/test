@@ -242,3 +242,46 @@ def test_every_source_describes_itself(name):
     source = SOURCES_BY_NAME[name]
     assert source.name == name and source.label and source.coverage
     assert source.countries is None or all(len(c) == 2 and c.isupper() for c in source.countries)
+
+
+# ------------------------------------------------------------------ Trade Me
+
+TRADEME_ENV = {"TRADEME_CONSUMER_KEY": "KEY123", "TRADEME_CONSUMER_SECRET": "SECRET456"}
+
+
+def test_trademe_pages_and_maps_jobs(http):
+    from jobbot.sources.trademe import API_URL
+
+    http.add(API_URL, load("trademe_page1"), params={"page": 1, "rows": 500})
+    http.add(API_URL, load("trademe_page2"), params={"page": 2})
+    context = ctx(http, env=TRADEME_ENV)
+    jobs = fetch("trademe", "NZ", context)
+
+    assert [j.source_id for j in jobs] == ["5644420050", "5644420051", "5644420052"]
+    dev, orchard, barista = jobs
+    assert dev.title == "Full Stack Developer" and dev.company == "Kiwi Code Ltd"
+    assert (dev.location, dev.city, dev.region) == ("Auckland City, Auckland", "Auckland City", "Auckland")
+    assert dev.employment_type == "full-time"
+    assert dev.category == "IT / Programming & development"
+    assert dev.salary_text == "$110,000 - $130,000 + KiwiSaver"
+    assert dev.description == "Build web apps with our small team.\nTypeScript"
+    assert dev.url == "https://www.trademe.co.nz/a/jobs/listing/5644420050"
+    assert dev.posted_at == "2026-11-30T00:53:20Z"
+    assert orchard.company == "Seasonal Staffing NZ"  # no Company: the listing agency
+    assert orchard.employment_type == "contract, 3 months"
+    assert barista.employment_type == "part-time" and barista.description == "Morning shifts."
+    auth = http.calls[0]["headers"]["Authorization"]
+    assert auth == 'OAuth oauth_consumer_key="KEY123", oauth_signature_method="PLAINTEXT", oauth_signature="SECRET456&"'
+    assert context.complete and not context.incremental
+
+
+def test_trademe_incremental_and_truncated(http):
+    from jobbot.sources.trademe import API_URL
+
+    page = load("trademe_page2")
+    page.update(TotalCount=1, TotalCountTruncated=True)
+    http.add(API_URL, page, params={"date_from": "2026-11-25T12:00:00"})
+    context = ctx(http, env=TRADEME_ENV, since=NOW - timedelta(days=1))
+    assert len(fetch("trademe", "NZ", context)) == 1
+    assert context.incremental
+    assert not context.complete  # Trade Me said it could not return everything
